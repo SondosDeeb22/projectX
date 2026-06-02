@@ -10,7 +10,6 @@ import { User } from './entities/user.entity';
 
 //db
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { typeOrmConfig } from '../../orm/tyeorm.config';
 
 // ===============================================================
 @Module({
@@ -18,9 +17,8 @@ import { typeOrmConfig } from '../../orm/tyeorm.config';
   providers: [UsersService],
 
   imports: [
-    TypeOrmModule.forRoot(typeOrmConfig), // Initializes database connection globally
-    TypeOrmModule.forFeature([User]), // Registers entity inside this module ],
+    TypeOrmModule.forFeature([User]), // Registers entity inside this module (feature entites only)
   ],
-  exports: [UsersService],
+  exports: [UsersService, TypeOrmModule],
 })
 export class UsersModule { }

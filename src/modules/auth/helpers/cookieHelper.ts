@@ -20,28 +20,25 @@ export const createCookie = (res: Response, token: string) => {
     })
 }
 
+/// ======================================================================================
+// function to delete the jwt in a cookie
+// ======================================================================================
 
+export const removeCookie = (res: Response): null => {
 
-// export const createJWTtoken = (
-//     res: Response,
-//     tokenName: string,
-//     secretKey: string,
-//     components: { [key: string]: number | string | boolean },
-//     maximumAge: number,
-//     storeCookie: boolean
-// ): string => {
-//     const token: string = jwt.sign(components, secretKey, { expiresIn: maximumAge / 1000 });
+    const isProduction = process.env.NODE_ENV === 'production';
+    const baseOptions = {
+        httpOnly: true,
+        secure: isProduction,
+        sameSite: isProduction ? "none" as const : "lax" as const,
+        path: "/",
+    }
 
-//     if (storeCookie) {
-//         const cookieSetter = getCookieSetter(res);
-//         const isProduction = process.env.NODE_ENV === 'production';
-//         cookieSetter(tokenName, token, {
-//             httpOnly: true,
-//             secure: isProduction, // true in production (HTTPS), false in dev (HTTP)
-//             sameSite: isProduction ? "none" : "lax", // "none" required for cross-origin in production
-//             path: "/",
-//         });
-//     }
+    // Clear with the same options used to set the cookie
+    res.clearCookie('access-token', baseOptions);
 
-//     return token;
-// };
+    // Also try clearing with /api path for backwards compatibility
+    res.clearCookie('access-token', { ...baseOptions, path: "/api" });
+    return null;
+
+}

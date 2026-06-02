@@ -1,22 +1,23 @@
 // =========================================================================
 //? Importing
 // =========================================================================
-import { Controller, Get, Post, Body, Patch, Param, Delete, Req, Res, UnauthorizedException } from '@nestjs/common';
-
-import { Request, Response } from 'express';
+import { Controller, Post, Body, Req, Res, HttpCode } from '@nestjs/common';
 import * as express from 'express';
 
-import { ApiProperty, ApiTags, } from "@nestjs/swagger";
+import {
+  ApiCreatedResponse,
+  ApiOkResponse,
+  ApiBadRequestResponse,
+  ApiTags,
+  ApiConflictResponse,
+  ApiNotFoundResponse,
+  ApiUnauthorizedResponse,
+  ApiOperation
+} from "@nestjs/swagger";
 
 // dto
-import { CreateAuthDto } from './dto/create-auth.dto';
-import { UpdateAuthDto } from './dto/update-auth.dto';
-
 import { LoginCredDto } from './dto/login-cred.dto';
-
-// entity
-import { User } from '../users/entities/user.entity';
-
+import { RegisterDto } from './dto/register.dto';
 
 //service
 import { AuthService } from './auth.service';
@@ -24,8 +25,9 @@ import { AuthService } from './auth.service';
 //helper
 import { AuthHelper } from './helpers/authHelper';
 
-
-import { ApiNotFoundResponse, ApiUnauthorizedResponse } from '@nestjs/swagger';
+//interceptor
+import { UseInterceptors } from '@nestjs/common';
+import { UsersInterceptor } from './interceptors/auth.interceptor';
 
 // =========================================================================
 @ApiTags('auth')
@@ -38,9 +40,20 @@ export class AuthController {
 
 
   // ==========================================================================
-  // Login
+  //? Login
   // ==========================================================================
   @Post('login')
+  @ApiOperation({
+    summary: 'User login',
+    description: 'Login with email and password'
+  })
+
+  @UseInterceptors(UsersInterceptor)
+
+  @HttpCode(200)
+  @ApiOkResponse({
+    description: 'Login successful',
+  })
   // error
   @ApiNotFoundResponse({ description: 'Email not Registered' })
   @ApiUnauthorizedResponse({ description: 'Invalid Credentials' })
@@ -50,38 +63,54 @@ export class AuthController {
     @Req() req: express.Request,
     @Res({ passthrough: true }) res: express.Response) {
 
-    const loginToken = await this.authService.login(loginCred);
+    const { token, user } = await this.authService.login(loginCred);
 
-    return this.authHelper.createCookie(res, loginToken);
+    this.authHelper.createCookie(res, token);
+    return {
+      message: 'Login success',
+      user
+
+    }
   }
 
 
 
   // ==========================================================================
-  // Register
+  //? Logout
+  // ==========================================================================
+  @Post('logout')
+
+  @ApiCreatedResponse({
+    description: 'Logout successful',
+  })
+
+  async logout(
+    @Res({ passthrough: true }) res: express.Response) {
+
+    return this.authHelper.removeCookie(res);
+  }
+
+
+  // ==========================================================================
+  //? Register
   // ==========================================================================
   @Post('register')
-  register(@Body() userCred: User) {
-    return this.authService.register(userCred);
+
+  @UseInterceptors(UsersInterceptor)
+
+  @ApiCreatedResponse({
+    description: 'Register successful',
+  })
+  // error
+  @ApiBadRequestResponse({
+    description: 'Validation failed',
+  })
+
+  @ApiConflictResponse({
+    description: 'Email already exists',
+  })
+  register(@Body() userData: RegisterDto) {
+    return this.authService.register(userData);
   }
 
-  // @Get()
-  // findAll() {
-  //   return this.authService.findAll();
-  // }
-
-  // @Get(':id')
-  // findOne(@Param('id') id: string) {
-  //   return this.authService.findOne(+id);
-  // }
-
-  // @Patch(':id')
-  // update(@Param('id') id: string, @Body() updateAuthDto: UpdateAuthDto) {
-  //   return this.authService.update(+id, updateAuthDto);
-  // }
-
-  // @Delete(':id')
-  // remove(@Param('id') id: string) {
-  //   return this.authService.remove(+id);
-  // }
 }
