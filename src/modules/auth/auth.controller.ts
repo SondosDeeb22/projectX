@@ -1,7 +1,7 @@
 // =========================================================================
 //? Importing
 // =========================================================================
-import { Controller, Post, Body, Req, Res, HttpCode } from '@nestjs/common';
+import { Controller, Post, Body, Get, UseGuards, Req, Res, HttpCode } from '@nestjs/common';
 import * as express from 'express';
 
 import {
@@ -29,6 +29,10 @@ import { AuthHelper } from './helpers/authHelper';
 import { UseInterceptors } from '@nestjs/common';
 import { UsersInterceptor } from './interceptors/auth.interceptor';
 
+// guard ----
+import { AuthGuard } from './auth/auth.guard';
+import { SetMetadata } from '@nestjs/common'
+import { Roles } from './enums/roles';
 // =========================================================================
 @ApiTags('auth')
 @Controller('auth')
@@ -38,6 +42,14 @@ export class AuthController {
     private readonly authHelper: AuthHelper
   ) { }
 
+
+  @UseGuards(AuthGuard)
+  @Get()
+  @SetMetadata('roles', [Roles.admin,])
+
+  getHello(): string {
+    return this.authService.getHello();
+  }
 
   // ==========================================================================
   //? Login

@@ -9,11 +9,16 @@ import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 
 import { HttpExceptionFilter } from './common/filters/http-exception.filter';
 import { ValidationPipe } from '@nestjs/common';
+import cookieParser from 'cookie-parser';
+
 
 // ==========================================================
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
+
+  // using cookie parser ---------------------------------
+  app.use(cookieParser());
 
   // global exception filter -----------------------------
   app.useGlobalFilters(new HttpExceptionFilter());

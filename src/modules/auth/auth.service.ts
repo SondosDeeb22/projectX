@@ -22,6 +22,9 @@ import { UsersService } from '../users/users.service';
 // entity
 import { User } from '../users/entities/user.entity';
 
+
+// interface
+import { LoginJwtInterface } from './interfaces/jwtInterfaces';
 // ===============================================
 
 @Injectable()
@@ -33,6 +36,9 @@ export class AuthService {
   ) { }
 
 
+  getHello(): string {
+    return 'Hello World!';
+  }
   // =========================================================================
   // ?Register
   // =========================================================================
@@ -83,12 +89,12 @@ export class AuthService {
       throw new Error('JWT_SECRET is not defined');
     }
 
-    const payload = {
+    const payload: LoginJwtInterface = {
       userId: user.id,
       email: user.email,
-      Roles: user.role
+      role: user.role
     }
-    const token = jwt.sign(payload, secret, { expiresIn: 360000 / 1000 });
+    const token = jwt.sign(payload, secret, { expiresIn: '36000s' });
 
     // Exclude password from the returned user details
     const { password: _, ...userWithoutPassword } = user;
