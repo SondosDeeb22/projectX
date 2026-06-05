@@ -26,8 +26,12 @@ export class AuthGuard implements CanActivate {
 
 
     // get the required Roles from the route ----------------------------------------------------------------
-    const requiredRoles = this.reflector.get('roles', context.getHandler());// reflector.get method allow us to get metadata, 
-    // the first argument is decorator key ('roles'), the second argu is context, which provde metadata on the processed route handler function
+    const requiredRoles = this.reflector.getAllAndOverride(
+      'roles', [context.getHandler(), context.getClass(),],
+    );
+    // reflector.getAllAndOverride() retrieves metadata from multiple targets
+    //  it checks the route handler (method), then the controller class, (according to where we defined the guard roles in controller file)
+    // and returns the first matching metadata value it finds
 
     // console.log(requiredRoles)
     if (!requiredRoles) {

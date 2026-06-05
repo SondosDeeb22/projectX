@@ -96,8 +96,8 @@ export class AuthService {
     }
     const token = jwt.sign(payload, secret, { expiresIn: '36000s' });
 
-    // Exclude password from the returned user details
-    const { password: _, ...userWithoutPassword } = user;
+    // // Exclude password from the returned user details
+    // const { password: _, ...userWithoutPassword } = user;
 
     return {
       token,

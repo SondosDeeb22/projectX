@@ -9,8 +9,7 @@ export class Product {
 
     // id =================================
     @PrimaryColumn()
-    @OneToMany(() => Inventory, inventory => inventory.product)
-    id: number;
+    id: string;
 
     // name ==================================
     @Column()
@@ -20,7 +19,7 @@ export class Product {
     // release date =================================
     @Column()
     @ApiProperty()
-    releaseDate: string;
+    releaseDate: Date;
 
     // price =================================
     @Column()
@@ -31,5 +30,10 @@ export class Product {
     @Column()
     @ApiProperty()
     quantity: number = 0;
+
+
+    // relation with inventory tabel
+    @OneToMany(() => Inventory, inventory => inventory.product)
+    inventories: Inventory[]
 
 }

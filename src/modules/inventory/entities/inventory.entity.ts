@@ -17,7 +17,7 @@ export class Inventory {
     // product id ==================================
     @ApiProperty()
 
-    @ManyToOne(() => Product, product => product.id, { nullable: false, cascade: true })
+    @ManyToOne(() => Product, product => product.inventories, { nullable: false })
     product: Product;
 
 

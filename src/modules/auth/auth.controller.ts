@@ -30,7 +30,7 @@ import { UseInterceptors } from '@nestjs/common';
 import { UsersInterceptor } from './interceptors/auth.interceptor';
 
 // guard ----
-import { AuthGuard } from './auth/auth.guard';
+import { AuthGuard } from './guards/auth.guard';
 import { SetMetadata } from '@nestjs/common'
 import { Roles } from './enums/roles';
 // =========================================================================

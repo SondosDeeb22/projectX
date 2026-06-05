@@ -29,6 +29,7 @@ export class UsersService {
     // Create user
     // ===========================================================
     async create(userData: Partial<User>): Promise<User> {
+        console.log(userData);
         const newUser = this.userRepository.create(userData);
         return this.userRepository.save(newUser);
     }

@@ -8,6 +8,7 @@ import { UsersModule } from '../users/users.module';
 
 // helper
 import { AuthHelper } from './helpers/authHelper';
+import { AuthGuard } from './guards/auth.guard';
 
 // ===============================================================
 
@@ -16,6 +17,8 @@ import { AuthHelper } from './helpers/authHelper';
     UsersModule,
   ],
   controllers: [AuthController],
-  providers: [AuthService, AuthHelper],
+  providers: [AuthService, AuthHelper, AuthGuard],
+
+  exports: [AuthHelper, AuthGuard]
 })
 export class AuthModule { }
