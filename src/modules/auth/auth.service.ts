@@ -19,8 +19,8 @@ import { NotFoundError } from '../../common/errors';
 //service
 import { UsersService } from '../users/users.service';
 
-// entity
-import { User } from '../users/entities/user.entity';
+//model
+import { User } from '../users/user.model';
 
 
 // interface

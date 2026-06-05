@@ -13,17 +13,17 @@ import { ProductsModule } from './modules/products/products.module';
 import { InventoryModule } from './modules/inventory/inventory.module';
 
 // db
-import { TypeOrmModule } from '@nestjs/typeorm';
-import { getTypeOrmConfig } from './orm/typeorm.config';
+import { SequelizeModule } from '@nestjs/sequelize';
+import { getSequelizeConfig } from './database/sequelize.config';
 import { ConfigService } from '@nestjs/config';
 
 // ===============================================================
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
-    TypeOrmModule.forRootAsync({
+    SequelizeModule.forRootAsync({
       inject: [ConfigService],
-      useFactory: (configService: ConfigService) => getTypeOrmConfig(configService),
+      useFactory: (configService: ConfigService) => getSequelizeConfig(configService),
     }), // centralized db config
     UsersModule,
     AuthModule,

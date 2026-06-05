@@ -1,53 +1,57 @@
 // =============================================================
 //? Importing
 // =============================================================
-import { Column, Entity, PrimaryGeneratedColumn } from "typeorm";
+import { Table, Column, Model, DataType, PrimaryKey, AutoIncrement } from "sequelize-typescript";
 import { Exclude } from "class-transformer";
 import { ApiProperty } from "@nestjs/swagger";
 
 
 //enum 
-import { Roles } from "../../auth/enums/roles";
+import { Roles } from "../auth/enums/roles";
 // =============================================================
-@Entity()
-export class User {
+@Table
+export class User extends Model<User> {
 
     // id =============================================
-    @PrimaryGeneratedColumn()
+    @PrimaryKey
+    @AutoIncrement
+    @Column(DataType.INTEGER)
     @ApiProperty()
-    id: number;
+    declare id: number;
 
     // name ==============================================
-    @Column()
+    @Column(DataType.STRING)
     @ApiProperty()
-    name: string;
+    declare name: string;
 
     // Roles ==============================================
     @Column({
-        type: 'enum',
-        enum: Roles,
+        type: DataType.ENUM(...Object.values(Roles)),
     })
     @ApiProperty({
         enum: Roles,
         enumName: 'Roles',
     })
-    role: Roles;
+    declare role: Roles;
 
     // age ==============================================
-    @Column()
+    @Column(DataType.INTEGER)
     @ApiProperty()
-    age: number;
+    declare age: number;
 
     // email ==============================================
-    @Column({ unique: true })// ensure uniquencess on database level
+    @Column({
+        type: DataType.STRING,
+        unique: true // ensure uniqueness on database level
+    })
     @ApiProperty()
-    email: string;
+    declare email: string;
 
     // password ==============================================
-    @Column()
+    @Column(DataType.STRING)
     @Exclude()
     @ApiProperty()
-    password: string;
+    declare password: string;
 
 
 }

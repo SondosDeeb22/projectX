@@ -78,6 +78,7 @@ export class AuthController {
     const { token, user } = await this.authService.login(loginCred);
 
     this.authHelper.createCookie(res, token);
+    console.log("this is user", user);
     return {
       message: 'Login success',
       user

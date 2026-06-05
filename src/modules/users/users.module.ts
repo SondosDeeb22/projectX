@@ -5,11 +5,11 @@ import { Module } from '@nestjs/common';
 import { UsersService } from './users.service';
 import { UsersController } from './users.controller';
 
-// entity
-import { User } from './entities/user.entity';
+// mdoel
+import { User } from './user.model';
 
 //db
-import { TypeOrmModule } from '@nestjs/typeorm';
+import { SequelizeModule } from '@nestjs/sequelize';
 
 // ===============================================================
 @Module({
@@ -17,8 +17,8 @@ import { TypeOrmModule } from '@nestjs/typeorm';
   providers: [UsersService],
 
   imports: [
-    TypeOrmModule.forFeature([User]), // Registers entity inside this module (feature entites only)
+    SequelizeModule.forFeature([User]), // Registers model inside this module
   ],
-  exports: [UsersService, TypeOrmModule],
+  exports: [UsersService, SequelizeModule],
 })
 export class UsersModule { }

@@ -5,8 +5,8 @@ import { Module } from '@nestjs/common';
 import { InventoryService } from './inventory.service';
 import { InventoryController } from './inventory.controller';
 
-import { TypeOrmModule } from '@nestjs/typeorm';
-import { Inventory } from './entities/inventory.entity';
+import { SequelizeModule } from '@nestjs/sequelize';
+import { Inventory } from './inventory.model';
 
 // ===============================================================
 
@@ -14,6 +14,6 @@ import { Inventory } from './entities/inventory.entity';
   controllers: [InventoryController],
   providers: [InventoryService],
 
-  imports: [TypeOrmModule.forFeature([Inventory])]
+  imports: [SequelizeModule.forFeature([Inventory])]
 })
 export class InventoryModule { }

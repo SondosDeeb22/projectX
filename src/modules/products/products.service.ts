@@ -4,9 +4,8 @@
 
 import { Injectable } from '@nestjs/common';
 
-import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
-import { Product } from './entitites/product.entity';
+import { InjectModel } from '@nestjs/sequelize';
+import { Product } from './product.model';
 
 // dto
 import { AddProductDto } from './dto/addProduct.dto';
@@ -19,8 +18,8 @@ import { NotFoundError } from 'src/common/errors';
 @Injectable()
 export class ProductsService {
     constructor(
-        @InjectRepository(Product)
-        private readonly productRepository: Repository<Product>,
+        @InjectModel(Product)
+        private readonly productModel: typeof Product,
     ) { }
 
 
@@ -42,15 +41,13 @@ export class ProductsService {
 
         // ----------------------------------------------
 
-        const productFullData: Product = {
+        const productFullData = {
             id,
-            ...productData,
-            inventories: []
+            ...productData
         };
         console.log(productFullData);
 
-        const newProduct = this.productRepository.create(productFullData);
-        return this.productRepository.save(newProduct);
+        return this.productModel.create(productFullData as any);
     }
 
     // =================================================================================
@@ -60,7 +57,7 @@ export class ProductsService {
     async removeProduct(productId: ProductId) {
 
         // ensure product exist
-        const existingProduct = await this.productRepository.findOneBy({ id: productId.id });
+        const existingProduct = await this.productModel.findByPk(productId.id);
 
         if (!existingProduct) {
             throw new NotFoundError('Product not found');
@@ -68,11 +65,7 @@ export class ProductsService {
 
         // --------------------------------------------------------------
 
-        const deleteProduct = await this.productRepository.delete({ id: productId.id });
-
-        if (deleteProduct.affected == 0) {
-            throw new InternalError('Product was no Removed, Try later.');
-        }
+        await existingProduct.destroy();
 
     }
 
@@ -82,7 +75,7 @@ export class ProductsService {
     async updateProduct(updateProductData: UpdateProductDto) {
 
         // ensure product exist
-        const existingProduct = await this.productRepository.findOneBy({ id: updateProductData.id });
+        const existingProduct = await this.productModel.findByPk(updateProductData.id);
 
         if (!existingProduct) {
             throw new NotFoundError('Product not found');
@@ -90,13 +83,7 @@ export class ProductsService {
 
         // --------------------------------------------------------------
 
-        const updatedProduct = await this.productRepository.update({ id: updateProductData.id }, updateProductData);
-
-        if (updatedProduct.affected == 0) {
-            throw new InternalError('Product was not Updated, Try later.');
-        }
-
-        return updatedProduct;
+        return existingProduct.update(updateProductData);
     }
 
     // =====================================================================================================
@@ -104,7 +91,7 @@ export class ProductsService {
     // =====================================================================================================
     async getproduct(productId: string) {
 
-        const product = await this.productRepository.findOneBy({ id: productId });
+        const product = await this.productModel.findByPk(productId);
 
         if (!product) {
             throw new NotFoundError('Product not found');
@@ -114,7 +101,7 @@ export class ProductsService {
 
     // -------------------------------------------------
     async getAllProduct() {
-        const products = await this.productRepository.find();
+        const products = await this.productModel.findAll();
         return products;
     }
 

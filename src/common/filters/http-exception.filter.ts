@@ -8,7 +8,7 @@ import { AppError } from '../errors/AppError';
 
 // =====================================================================================
 // 
-
+// class to cacth all http exception and reponse with uniform format
 @Catch()
 export class HttpExceptionFilter implements ExceptionFilter {
 
@@ -20,6 +20,7 @@ export class HttpExceptionFilter implements ExceptionFilter {
     let status = HttpStatus.INTERNAL_SERVER_ERROR;
     let message: string | string[] = 'Internal server error';
     let code = 'INTERNAL_SERVER_ERROR';
+
 
     if (exception instanceof AppError) {
       status = exception.statusCode || HttpStatus.INTERNAL_SERVER_ERROR;
@@ -50,11 +51,13 @@ export class HttpExceptionFilter implements ExceptionFilter {
       }
 
       // -----------------------------------------------------------------------
+      // catch normal js error
     } else if (exception instanceof Error) {
       message = exception.message || 'An unexpected error occurred';
       code = exception.name || 'ERROR';
 
       // -----------------------------------------------------------------------
+      // catch any custom errors
     } else if (typeof exception === 'string') {
       message = exception;
       code = 'THROWABLE_ERROR';
