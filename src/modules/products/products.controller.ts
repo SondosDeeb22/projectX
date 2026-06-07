@@ -47,8 +47,6 @@ export class ProductsController {
 
   async addProduct(
     @Body() productData: AddProductDto,
-    @Req() req: express.Request,
-    @Res({ passthrough: true }) res: express.Response
   ) {
 
     return await this.productsService.addProduct(productData)

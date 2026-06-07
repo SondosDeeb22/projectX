@@ -7,13 +7,16 @@ import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/sequelize';
 import { Product } from './product.model';
 
+
 // dto
 import { AddProductDto } from './dto/addProduct.dto';
 import { ProductId, UpdateProductDto } from './dto/updateProduct.dto'
 
 // error
-import { InternalError } from 'src/common/errors/InternalError';
 import { NotFoundError } from 'src/common/errors';
+
+// interface
+import { ServiceResult } from '../../common/interfaces/service-result.interface';
 // ============================================================
 @Injectable()
 export class ProductsService {
@@ -27,34 +30,24 @@ export class ProductsService {
     // ==============================================================
     //? Add Product
     // ==============================================================
-    async addProduct(productData: AddProductDto) {
+    async addProduct(productData: AddProductDto): Promise<ServiceResult<Product>> {
 
-        // create product id 
-        const id: string = Math.floor(Math.random() * 10000)
-            .toString()
-            .padStart(4, '0');
-        console.log(id);
 
-        if (!id) {
-            throw new InternalError('Failed to generate product ID.');
+        const product: Product = await this.productModel.create(productData);
+
+        // ---------------------------------------------------
+        return {
+            message: "Product added successfully",
+            data: product,
+
         }
-
-        // ----------------------------------------------
-
-        const productFullData = {
-            id,
-            ...productData
-        };
-        console.log(productFullData);
-
-        return this.productModel.create(productFullData as any);
     }
 
     // =================================================================================
     //? Remove Product 
     // ===================================================================================
 
-    async removeProduct(productId: ProductId) {
+    async removeProduct(productId: ProductId): Promise<ServiceResult<null>> {
 
         // ensure product exist
         const existingProduct = await this.productModel.findByPk(productId.id);
@@ -63,16 +56,22 @@ export class ProductsService {
             throw new NotFoundError('Product not found');
         }
 
-        // --------------------------------------------------------------
 
         await existingProduct.destroy();
+
+        // ---------------------------------------------------
+        return {
+            message: "Product removed",
+            data: null,
+
+        }
 
     }
 
     // ========================================================================================
     //? Update Product'
     // =============================================================================================
-    async updateProduct(updateProductData: UpdateProductDto) {
+    async updateProduct(updateProductData: UpdateProductDto): Promise<ServiceResult<null>> {
 
         // ensure product exist
         const existingProduct = await this.productModel.findByPk(updateProductData.id);
@@ -81,28 +80,52 @@ export class ProductsService {
             throw new NotFoundError('Product not found');
         }
 
-        // --------------------------------------------------------------
 
-        return existingProduct.update(updateProductData);
+        await existingProduct.update(updateProductData);
+
+        // --------------------------------------------------------------
+        return {
+            message: "Product updated",
+            data: null,
+
+        }
     }
 
     // =====================================================================================================
     //? Get Product
     // =====================================================================================================
-    async getproduct(productId: string) {
+    async getproduct(productId: string): Promise<ServiceResult<Product>> {
 
         const product = await this.productModel.findByPk(productId);
 
         if (!product) {
             throw new NotFoundError('Product not found');
         }
-        return product;
+        // --------------------------------------------------------------
+        return {
+            message: "Product fetched successfully",
+            data: product,
+        };
     }
 
     // -------------------------------------------------
-    async getAllProduct() {
+    async getAllProduct(): Promise<ServiceResult<Product[] | []>> {
+        let customMessage: string;
+
         const products = await this.productModel.findAll();
-        return products;
+        if (products.length === 0) {
+            customMessage = "No products found"
+        }
+        else {
+            customMessage = "Products fetched successfully"
+        }
+
+
+        return {
+            message: customMessage,
+            data: products,
+
+        };
     }
 
 }

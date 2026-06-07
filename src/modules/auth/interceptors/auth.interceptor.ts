@@ -40,6 +40,17 @@ export class UsersInterceptor implements NestInterceptor {
                 };
                 // -------------------------------------
 
+                // response is a ServiceResult wrapper (contains data or message)
+                if (data && typeof data === 'object' && ('data' in data || 'message' in data)) { //data is the returend object{} than containes { data: , message:}
+                    if (data.data) {
+                        return {
+                            ...data,// message
+                            data: plainToInstance(User, toPlain(data.data)) // returend data in the object
+                        };
+                    }
+                    return data;
+                }
+
                 // reponse is Array, transform each item into a User instance
                 if (Array.isArray(data)) {
                     return plainToInstance(User, data.map(toPlain));

@@ -15,6 +15,7 @@ import { RegisterDto } from './dto/register.dto';
 
 //errors
 import { NotFoundError } from '../../common/errors';
+import { InternalError } from '../../common/errors'
 
 //service
 import { UsersService } from '../users/users.service';
@@ -24,7 +25,9 @@ import { User } from '../users/user.model';
 
 
 // interface
-import { LoginJwtInterface } from './interfaces/jwtInterfaces';
+import { LoginJwtInterface, LoginResultInterface } from './interfaces/jwtInterfaces';
+import { ServiceResult } from '../../common/interfaces/service-result.interface';
+
 // ===============================================
 
 @Injectable()
@@ -43,40 +46,56 @@ export class AuthService {
   // ?Register
   // =========================================================================
 
-  async register(userData: RegisterDto) {
+  async register(userData: RegisterDto): Promise<ServiceResult<User>> {
     // check user already exist by email
     const findUser = await this.usersService.findByEmail(userData.email);
-    if (findUser) {
+    console.log(findUser.data)
+    if (findUser.data) {
       throw new ConflictException('Email already used');
     }
 
     // hash password -------------------------
     const hashedPassword = await bcrypt.hash(userData.password, 10);
+    if (!hashedPassword) {
+      throw new InternalError('Error occured while hashing password');
+    }
     userData.password = hashedPassword;
 
     // create user
-    return this.usersService.create(userData);
+    const newUser = await this.usersService.create(userData);
+    console.log(newUser);
+    console.log(newUser.data);
+    console.log(newUser.message)
+    // -------------------------------------------------------------------------
+
+    return {
+      message: "User created successfully",
+      data: newUser.data,
+
+    }
 
   }
 
   // =========================================================================
   // ?Login 
   // =========================================================================
-  async login(credentials: LoginCredDto): Promise<{ token: string; user: Omit<User, 'password'> }> {
+  async login(credentials: LoginCredDto): Promise<ServiceResult<LoginResultInterface>> {
 
     const { email, password } = credentials;
     // console.log(credentials);
 
 
     // check user exist by email -------------------------------
-    const user = await this.usersService.findByEmail(email);
+    const user: ServiceResult<User | null> = await this.usersService.findByEmail(email);
     // console.log(user);
-    if (!user) {
+    if (!user.data) {
       throw new NotFoundError('this email is not registered');
     }
 
+
+
     // verifiy password -----------------------------------
-    const matchFound = await bcrypt.compare(password, user.password);
+    const matchFound = await bcrypt.compare(password, user.data.password);
     if (!matchFound) {
       throw new UnauthorizedException('Invalid credentials');
     }
@@ -90,18 +109,18 @@ export class AuthService {
     }
 
     const payload: LoginJwtInterface = {
-      userId: user.id,
-      email: user.email,
-      role: user.role
+      userId: user.data.id,
+      email: user.data.email,
+      role: user.data.role
     }
     const token = jwt.sign(payload, secret, { expiresIn: '36000s' });
 
-    // // Exclude password from the returned user details
-    // const { password: _, ...userWithoutPassword } = user;
-
     return {
-      token,
-      user: user,
+      message: "Login successful",
+      data: {
+        token: token,
+        user: user.data
+      },
     };
 
   }

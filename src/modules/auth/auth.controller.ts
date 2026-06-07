@@ -55,27 +55,21 @@ export class AuthController {
   //? Login
   // ==========================================================================
   @Post('login')
-  @ApiOperation({
-    summary: 'User login',
-    description: 'Login with email and password'
-  })
+  @ApiOperation({ summary: 'User login', description: 'Login with email and password' })
 
   @UseInterceptors(UsersInterceptor)
 
   @HttpCode(200)
-  @ApiOkResponse({
-    description: 'Login successful',
-  })
+  @ApiOkResponse({ description: 'Login successful' })
   // error
   @ApiNotFoundResponse({ description: 'Email not Registered' })
   @ApiUnauthorizedResponse({ description: 'Invalid Credentials' })
 
   async login(
     @Body() loginCred: LoginCredDto,
-    @Req() req: express.Request,
     @Res({ passthrough: true }) res: express.Response) {
 
-    const { token, user } = await this.authService.login(loginCred);
+    const { data: { token, user } } = await this.authService.login(loginCred);
 
     this.authHelper.createCookie(res, token);
     console.log("this is user", user);
@@ -93,9 +87,7 @@ export class AuthController {
   // ==========================================================================
   @Post('logout')
 
-  @ApiCreatedResponse({
-    description: 'Logout successful',
-  })
+  @ApiCreatedResponse({ description: 'Logout successful', })
 
   async logout(
     @Res({ passthrough: true }) res: express.Response) {
@@ -111,17 +103,11 @@ export class AuthController {
 
   @UseInterceptors(UsersInterceptor)
 
-  @ApiCreatedResponse({
-    description: 'Register successful',
-  })
+  @ApiCreatedResponse({ description: 'Register successful', })
   // error
-  @ApiBadRequestResponse({
-    description: 'Validation failed',
-  })
+  @ApiBadRequestResponse({ description: 'Validation failed', })
+  @ApiConflictResponse({ description: 'Email already exists', })
 
-  @ApiConflictResponse({
-    description: 'Email already exists',
-  })
   register(@Body() userData: RegisterDto) {
     return this.authService.register(userData);
   }

@@ -26,9 +26,9 @@ export class UpdateProductDto {
 
     // id ============================================
     @ApiProperty()
-    @IsString()
+    @IsNumber()
     @IsNotEmpty()
-    id: string;
+    id: number;
 
     // name =========================================
     @IsOptional()

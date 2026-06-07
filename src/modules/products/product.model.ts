@@ -1,16 +1,27 @@
-import { Table, Column, Model, DataType, PrimaryKey, HasMany } from "sequelize-typescript";
+// ===============================================================
+// ? importing
+// ===============================================================
+import { Table, Column, Model, DataType, PrimaryKey, HasMany, AutoIncrement } from "sequelize-typescript";
 import { ApiProperty } from "@nestjs/swagger";
+
+import type { InferAttributes, InferCreationAttributes, CreationOptional } from "sequelize";
 
 import { Inventory } from "src/modules/inventory/inventory.model";
 
 import { Type } from "class-transformer";
+
+// ===========================================================================
+
 @Table
-export class Product extends Model<Product> {
+export class Product extends Model<
+    InferAttributes<Product>,
+    InferCreationAttributes<Product>> {
 
     // id =================================
     @PrimaryKey
-    @Column(DataType.STRING)
-    declare id: string;
+    @AutoIncrement
+    @Column(DataType.INTEGER)
+    declare id: CreationOptional<number>; // this attribute not required on create() method
 
     // name ==================================
     @Column(DataType.STRING)
@@ -34,11 +45,11 @@ export class Product extends Model<Product> {
         defaultValue: 0
     })
     @ApiProperty()
-    declare quantity: number;
+    declare quantity: CreationOptional<number>;
 
 
     // relation with inventory tabel
     @HasMany(() => Inventory)
-    declare inventories: Inventory[]
+    declare inventories: CreationOptional<Inventory[]>;
 
 }
