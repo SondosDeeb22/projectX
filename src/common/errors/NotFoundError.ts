@@ -1,15 +1,18 @@
 // ============================================
 // import
 // ============================================
-import { AppError } from './AppError';
-
+import { HttpException } from '@nestjs/common';
+import { HttpStatus } from '@nestjs/common';
 // ============================================
 
-export class NotFoundError extends AppError {
-    statusCode = 404;
-    code = 'NOT_FOUND_ERROR';
-
+export class NotFoundError extends HttpException {
     constructor(message: string) {
-        super(message);
+        super(
+            {
+                code: 'NOT_FOUND_ERROR',
+                message
+            },
+            HttpStatus.NOT_FOUND
+        );
     }
-}
+} 

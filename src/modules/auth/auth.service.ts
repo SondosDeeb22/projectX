@@ -15,7 +15,7 @@ import { RegisterDto } from './dto/register.dto';
 
 //errors
 import { NotFoundError } from '../../common/errors';
-import { InternalError } from '../../common/errors'
+import { InternalServerError } from '../../common/errors/InternalServerError';
 
 //service
 import { UsersService } from '../users/users.service';
@@ -57,7 +57,7 @@ export class AuthService {
     // hash password -------------------------
     const hashedPassword = await bcrypt.hash(userData.password, 10);
     if (!hashedPassword) {
-      throw new InternalError('Error occured while hashing password');
+      throw new InternalServerError('Error occured while hashing password');
     }
     userData.password = hashedPassword;
 

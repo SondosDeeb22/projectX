@@ -1,15 +1,17 @@
 // ============================================
 // import
 // ============================================
-import { AppError } from './AppError';
-
+import { HttpException } from '@nestjs/common';
+import { HttpStatus } from '@nestjs/common';
 // ============================================
-
-export class UnauthorizedError extends AppError {
-    statusCode = 401;
-    code = 'UNAUTHORIZED_ERROR';
-
+export class UnauthorizedError extends HttpException {
     constructor(message: string) {
-        super(message);
+        super(
+            {
+                code: 'UNAUTHORIZED_ERROR',
+                message
+            },
+            HttpStatus.UNAUTHORIZED
+        );
     }
 }

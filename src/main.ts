@@ -7,7 +7,10 @@ import { AppModule } from './app.module';
 // for swagger
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 
+//filters
 import { HttpExceptionFilter } from './common/filters/http-exception.filter';
+import { AllExceptionsFilter } from './common/filters/all-exception.filter';
+
 import { ValidationPipe } from '@nestjs/common';
 import cookieParser from 'cookie-parser';
 
@@ -20,8 +23,8 @@ async function bootstrap() {
   // using cookie parser ---------------------------------
   app.use(cookieParser());
 
-  // global exception filter -----------------------------
-  app.useGlobalFilters(new HttpExceptionFilter());
+  // global exception filters -----------------------------
+  app.useGlobalFilters(new AllExceptionsFilter(), new HttpExceptionFilter());
 
   // global validation pipe for input -----------------------------
   app.useGlobalPipes(
